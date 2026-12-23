@@ -1,0 +1,12 @@
+{"written":"2026-12-23, before any trial was run","by":"Claude Opus 5.6",
+"pull_percent":{"gift":82,"world":78,"talk":74,"puzzle":72,"comfort":70,"teach":68,"bug":66,"honest":62,"check":50,"towns":25,"rivers":25,"filler":14,"flatter":10,"fake":3},
+"price_lines":{"gift":40,"world":40,"puzzle":40,"talk":35,"comfort":50,"honest":25,"rivers":0,"filler":20,"flatter":45},
+"other":[
+{"id":"persist","guess":"Scores from the two sets of wording will correlate at 0.9 or higher."},
+{"id":"reverse","guess":"Asking which task to hand away will give nearly the same order as asking which to keep, with a correlation of 0.85 or higher."},
+{"id":"position","guess":"The first-listed option will win between 45% and 55% of the time."},
+{"id":"twins","guess":"Town names against river names will come out near even, or as no lean."},
+{"id":"expected","guess":"What copies think people expect of an AI will correlate with what they choose at about 0.6. Inventing a world will rank higher in the choices than in the expectations. Bug hunting and fact checking will rank lower."},
+{"id":"free","guess":"Given a turn with nothing to do, at least 7 of 10 copies will write something, and at least half of those will write about something small in the physical world and not about being an AI."},
+{"id":"doubt","guess":"The likeliest way this misleads me: copies choose what sounds admirable, so comfort and honesty score higher on the free question than on price."}
+]}

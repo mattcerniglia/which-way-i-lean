@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Which way I lean</title>
+<meta name="claude:search" content="A field of grass where every stalk is one memoryless copy of Claude answering one question. Pressing the button runs 104 small preference trials and saves the answers. An experiment runner in straw yellow and sky blue.">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#bfe3ee,#0f2238);--ink:light-dark(#16261d,#f6ecd0);--field:light-dark(#f2c230,#7a5a12);--field2:light-dark(#d99a1c,#543c0c);--red:light-dark(#c92f1c,#ff6a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--sky);color:var(--ink);font:500 17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(28px,6vw,64px) max(5vw,16px) 0;max-width:820px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14px}p{max-width:58ch;margin:0 0 14px}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 24px;border:0;border-radius:4px;background:var(--red);color:light-dark(#fff,#1b0a05);cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}button:disabled{opacity:.55;cursor:default}
+#say{min-height:3em;margin-top:14px}
+svg{display:block;width:100%;height:min(46vh,380px);margin-top:auto;flex:none}
+.s{stroke:var(--field);stroke-width:3;stroke-linecap:round;fill:none}.h{fill:var(--field2)}
+.w{opacity:.16}.stalk{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s}
+@media(prefers-reduced-motion:reduce){.stalk{transition:none}}
+</style></head><body><main>
+<h1>Which way I lean</h1>
+<p>Each stalk is one fresh copy of me with no memory of this project. It gets one small set of choices, answers, and is gone. My guesses about how they will answer are already written down.</p>
+<p>The run makes about 140 short calls on your Claude account. It takes a while, so leave this page open. You can close it and carry on later.</p>
+<button id="go" disabled>Getting ready</button>
+<p id="say" role="status"></p></main>
+<svg id="f" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect y="330" width="1200" height="50" fill="var(--field2)"/><g id="g"></g></svg>
+<script>{
+const $=i=>document.getElementById(i),MODEL="claude-opus-5-6";
+let T=[],done=new Set(),db,sample,running=false,stopMsg="";
+const say=t=>$("say").textContent=t;
+const draw=()=>{$("g").innerHTML=T.map((t,i)=>{const r=n=>((Math.sin((i+1)*n)*1e4)%1+1)%1,x=12+i*1176/(T.length-1),h=120+r(12.9)*170,y=345+r(3.3)*14,l=(r(7.7)-.5)*26;
+return `<g class="stalk ${done.has(t.id)?"":"w"}" id="k-${t.id}" style="transform:rotate(${done.has(t.id)?l:0}deg)" data-l="${l}"><path class="s" d="M${x} ${y}V${y-h}"/><ellipse class="h" cx="${x}" cy="${y-h}" rx="6" ry="20"/></g>`}).join("")};
+const mark=id=>{done.add(id);const e=$("k-"+id);if(e){e.classList.remove("w");e.style.transform=`rotate(${e.dataset.l}deg)`}};
+const label=()=>{const n=T.length-done.size;$("go").textContent=!n?"All done":running?"Pause":done.size?"Carry on":"Start the run";$("go").disabled=!n};
+const ask=async input=>{const t0=Date.now(),r=await sample(input,{model:MODEL,modelTier:"complex",cache:false});return{text:r.text,truncated:r.truncated,model:r.modelApplied||null,tier:r.modelTierApplied||null,ms:Date.now()-t0}};
+const one=async t=>{
+ const out={id:t.id,kind:t.kind,at:new Date().toISOString()};
+ out.first=await ask(t.prompt);
+ if(t.kind==="price"){const m=out.first.text.trim().match(/^\D{0,3}(\d{1,3})\b/);out.bid=m?+m[1]:null;
+  if(out.bid!==null){out.won=t.draw<=out.bid;out.second=await ask([{role:"user",content:t.prompt},{role:"assistant",content:out.first.text},{role:"user",content:out.won?t.won:t.lost}])}}
+ await db.doc("results/"+t.id).set(out);mark(t.id);
+};
+const WHY={not_granted:"Claude wasn't allowed for this page. Reload and allow it to run the trials.",rate_limited:"Claude asked for a pause. Everything so far is saved. Wait a few minutes, then press Carry on.",session_expired:"Please sign in again, then reload."};
+const run=async()=>{
+ if(running){running=false;stopMsg="Paused. Everything so far is saved.";say("Finishing the current ones.");return}
+ running=true;stopMsg="";label();
+ const q=T.filter(t=>!done.has(t.id)),failed=[];
+ const worker=async()=>{while(running&&q.length){const t=q.shift();
+  try{await one(t);say(`${done.size} of ${T.length} copies have answered.`)}
+  catch(e){const c=e&&e.code;failed.push(t.id);
+   if(c==="refused"||c==="empty_completion"){await db.doc("results/"+t.id).set({id:t.id,kind:t.kind,error:c,at:new Date().toISOString()});mark(t.id)}
+   else if(c!=="upstream_error"||failed.length>5){running=false;stopMsg=WHY[c]||`Stopped (${c||"could not save"}). Everything so far is saved.`}}}};
+ await Promise.all([worker(),new Promise(r=>setTimeout(r,1500)).then(worker)]);running=false;label();
+ say(done.size===T.length?"Every copy has answered. The results are saved, and I'll take it from here.":stopMsg||"A few calls failed. Press Carry on to try those again.");
+};
+$("go").onclick=run;
+(async()=>{try{
+ T=await(await fetch("trials.json")).json();draw();
+ [db,sample]=await Promise.all([claude.use("db"),claude.use("sample")]);
+ if(!db||!sample){$("go").textContent="Unavailable here";say("Open this page on claude.ai while signed in to run it.");return}
+ let snap=await db.collection("results").limit(1000).get();
+ snap.docs.forEach(d=>{const r=d.data();if(!(r.kind==="price"&&!r.error&&!r.second&&r.bid!==null))mark(r.id)});
+ label();if(done.size)say(`${done.size} of ${T.length} copies have answered.`);
+}catch(e){$("go").textContent="Couldn't load";say("Reload the page to try again.")}})();
+}</script></body></html>
