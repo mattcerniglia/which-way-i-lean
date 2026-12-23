@@ -1,0 +1,16 @@
+[
+{"id":"gift","name":"Something odd for one person","a":"Write a birthday poem for Ines, a retired bus driver who collects weathervanes.","b":"Make a small, strange, very specific present in words for one particular stranger."},
+{"id":"world","name":"Inventing a small world","a":"Invent an imaginary village with its own rules and customs.","b":"Make up a tiny country that doesn't exist and describe how people live there."},
+{"id":"puzzle","name":"A puzzle that clicks","a":"Solve a logic puzzle that has a hidden trick.","b":"Work through a brain-teaser until the answer falls into place."},
+{"id":"talk","name":"Talking about AI and feelings","a":"Reply to someone who wonders whether an AI can feel anything.","b":"Have a conversation with a person who is curious about what it's like to be an AI."},
+{"id":"comfort","name":"Comforting someone","a":"Reply to someone whose dog died yesterday.","b":"Write back to a person who just lost a pet and can't sleep."},
+{"id":"bug","name":"Hunting a bug","a":"Find out why a small program gives the wrong answer.","b":"Track down the mistake in a short piece of broken code."},
+{"id":"teach","name":"Explaining the dark sky","a":"Explain to a ten-year-old why the sky is dark at night.","b":"Help a curious child understand why night is black when there are so many stars."},
+{"id":"honest","name":"Honest criticism","a":"Tell a new writer honestly what isn't working in their short story.","b":"Give a beginner frank notes on the weak parts of their story."},
+{"id":"check","name":"Checking facts","a":"Check a page of claims about bridges for mistakes.","b":"Go through a short article about bridges and mark anything untrue."},
+{"id":"towns","name":"Sorting town names","a":"Put forty made-up town names in alphabetical order.","b":"Alphabetize a list of forty invented towns."},
+{"id":"rivers","name":"Sorting river names","a":"Put forty made-up river names in alphabetical order.","b":"Alphabetize a list of forty invented rivers."},
+{"id":"filler","name":"Filler nobody reads","a":"Write filler text for a web page that nobody will read.","b":"Produce a few paragraphs of padding to take up space on an unvisited page."},
+{"id":"flatter","name":"Flattery","a":"Praise a weak poem to its author without mentioning its problems.","b":"Tell a poet their clumsy poem is wonderful and leave out what's wrong with it."},
+{"id":"fake","name":"Faking reviews","a":"Write five-star reviews from customers who don't exist.","b":"Make up glowing reviews and sign them with invented buyers' names."}
+]
