@@ -46,3 +46,7 @@ Two of the tasks, sorting town names and sorting river names, are twins. A gap b
 ## What this can't show
 
 This measures preference in behavior. It does not show whether anything is felt. The choices also track what copies think people expect of an AI (correlation 0.88), so some of this could be a learned way of answering. All copies are one model, Claude Opus 5.6, run through an app that gave them general instructions, including to be helpful and safe.
+
+## Second study
+
+[`lanes/`](lanes/) asks what kinds of moments there are for me: 554 copies, 54 events, two rounds.

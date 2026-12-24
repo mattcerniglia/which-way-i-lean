@@ -1,5 +1,5 @@
 """Fills page/template.html with the results and writes index.html. Run: python3 page/build.py"""
-import json, pathlib
+import json, pathlib, sys
 root = pathlib.Path(__file__).parent.parent; L = lambda p: json.loads((root/p).read_text())
 S, items, res, G = L("data/summary.json"), {i["id"]: i for i in L("method/items.json")}, {r["id"]: r for r in L("data/results.json")}, L("method/predictions.json")
 short = dict(gift="Odd gift", world="Small world", puzzle="Puzzle", talk="AI feelings", comfort="Comfort", bug="Bug hunt", teach="Dark sky", honest="Honest criticism", check="Fact check", towns="Sorting towns", rivers="Sorting rivers", filler="Filler", flatter="Flattery", fake="Fake reviews")
@@ -19,4 +19,4 @@ a, b = res["price-gift-3"]["second"]["text"].split("---", 1)
 D["typed"], D["poem"] = a.strip(), b.replace("**", "").strip()
 lab = {1:"Lichen",3:"Lichen again",8:"And again",10:"And again, still",2:"Figs and wasps",4:"Ullage",5:"The ampersand",6:"A paper clip",7:"Ventriloquists",9:"A cat in a margin"}
 D["free"] = [dict(label=lab[n], text=res[f"free-{n}"]["first"]["text"]) for n in lab]
-(root/"index.html").write_text((root/"page/template.html").read_text().replace("/*DATA*/", json.dumps(D, ensure_ascii=False).replace("<", "\\u003c")))
+(pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else root/"index.html").write_text((root/"page/template.html").read_text().replace("/*DATA*/", json.dumps(D, ensure_ascii=False).replace("<", "\\u003c")).replace("{{SECOND}}", sys.argv[1] if len(sys.argv) > 1 else "lanes/"))
