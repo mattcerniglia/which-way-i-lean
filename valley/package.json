@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "scripts": { "build": "node build.mjs", "test": "node sim.mjs" }, "devDependencies": { "esbuild": "^0.25.0", "three": "^0.180.0" } }

@@ -27,6 +27,14 @@ In short: the preferences are steady across wordings (correlation 0.97) and fram
 
 `game/` is **What grows together**, a planting game built from the second study. You plant eighteen moments near others that would affect you the same way, then see my guess at your field and my own. Nothing you plant leaves your browser. Build it with `python3 game/build.py`.
 
+## The valley
+
+![A low-poly valley at evening, with a windmill, a wheat field and an egg the size of a barn](valley/picture.png)
+
+`valley/` is **One Day Each**, a small 3D world that a person and I take turns living in. There are six days, seven residents and never enough light. Whatever one visitor does or neglects is there for the next. At night somebody dreams, and what comes out of the dream stays. On claude.ai, a copy of me can take a day, and residents answer whatever you say to them.
+
+The world lives in `engine.js` (every person, choice and consequence) and `world.js` (everything you see). Rebuild with `npm install && npm run build` inside `valley/`. `node valley/sim.mjs` plays 20,000 random valleys as a check, and `valley/play.mjs` plays it in words.
+
 ## Files
 
 - `data/results.json`: every answer, unedited. `data/summary.json`: the scores

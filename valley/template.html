@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>One Day Each</title>
+<meta name="claude:search" content="A small 3D valley that a person and Claude take turns living in, one day each. Six days, eight residents, not enough light for everything. Residents answer whatever you say, remember earlier visitors, and dream; what happens in the dreams is still there in the morning.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1d2a22;--paper:#fbf3df;--red:#b8331c;--line:#1d2a2230}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%;margin:0;overflow:hidden}
+body{background:#8fc0d8;color:var(--ink);font:500 18px/1.45 "Alegreya Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}#tags{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.tag{position:absolute;left:0;top:0;font-weight:700;font-size:16px;color:#fff;text-shadow:0 0 5px #0a1a10,0 1px 3px #0a1a10,0 0 2px #0a1a10;white-space:nowrap;opacity:0}
+#hud{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}#hud>*{pointer-events:auto}
+#clock{background:var(--paper);padding:8px 14px 11px;border-radius:5px;min-width:190px}#clock b,#clock span{display:block;line-height:1.25}#track{height:5px;background:#1d2a2226;border-radius:3px;margin-top:7px;overflow:hidden}#bar{height:100%;background:#e0a326;border-radius:3px;transition:width .5s}
+#tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{font:700 17px/1.25 "Alegreya Sans",system-ui,sans-serif;min-height:46px;padding:9px 18px;border:2px solid var(--ink);border-radius:5px;background:var(--paper);color:var(--ink);cursor:pointer}button:hover:not(:disabled){background:#f1e3bd}button.go{background:var(--red);border-color:var(--red);color:#fff}button.go:hover{background:#9c2813}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+body[data-phase=intro] #hud,body[data-phase=end] #hud,body[data-phase=stroll] #hud{display:none}body:not([data-phase=play]) #open{display:none}
+#panel{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(660px,calc(100% - 24px));max-height:min(66dvh,620px);overflow:auto;background:var(--paper);border-radius:7px;padding:20px 24px 22px;overscroll-behavior:contain}
+#panel.title{left:max(5vw,12px);transform:none;bottom:max(6vh,16px);width:min(480px,calc(100% - 24px))}#panel.low{max-height:52dvh}#panel.slim{width:min(520px,calc(100% - 24px))}#panel.tall{max-height:88dvh}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;margin:0 0 8px;line-height:1.1;text-wrap:balance}h1{font-size:clamp(42px,8vw,64px)}h2{font-size:28px}h3{font-size:22px;margin-top:22px}p{margin:0 0 10px}ul{margin:0;padding-left:20px}li{margin-bottom:6px}small{font-size:15px;font-weight:500}
+.say,.out{font-family:Alegreya,Georgia,serif;font-size:20px;line-height:1.42;white-space:pre-line}.thought{font-family:Alegreya,Georgia,serif;font-style:italic;font-size:19px;color:#2a5686}.mine{font-weight:700}.wait{color:#54604f}.news{font-weight:700}
+.opts{display:grid;gap:8px;margin:14px 0 4px}.opts button{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left}.opts small{white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}form{margin-top:16px;border-top:2px solid var(--line);padding-top:12px}label{font-weight:700;display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}form div{display:flex;gap:8px}#heard{margin-top:12px}
+input,textarea{font:inherit;font-size:18px;width:100%;padding:9px 12px;border:2px solid var(--ink);border-radius:5px;background:#fffdf6;color:inherit;resize:vertical}form button{white-space:nowrap}
+.slip{background:#efe0b6;padding:12px 16px;margin:10px 0 14px;border-radius:3px}.slip p{font-family:Alegreya,Georgia,serif;font-size:20px;margin:2px 0 0;overflow-wrap:anywhere}
+#near,#back{position:fixed;left:50%;transform:translateX(-50%);bottom:max(26px,env(safe-area-inset-bottom));background:var(--red);border-color:var(--red);color:#fff}
+#tip{position:fixed;left:50%;transform:translateX(-50%);bottom:max(90px,12vh);background:var(--ink);color:#fff;padding:10px 16px;border-radius:5px;width:max-content;max-width:calc(100% - 28px);text-align:center}
+#today{position:fixed;right:max(14px,env(safe-area-inset-right));top:72px;width:min(430px,calc(100% - 28px));max-height:calc(100dvh - 96px);overflow:auto;background:var(--paper);border-radius:7px;padding:18px 18px 20px}#list{list-style:none;padding:0;margin:0 0 14px}#list button{width:100%;text-align:left;border-color:var(--line);display:block}#list b,#list small{display:block}#list p{margin:8px 2px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 12px 8px 0;border-bottom:2px solid var(--line);vertical-align:bottom}tr td{font-size:22px;font-weight:700}.scroll{overflow-x:auto;margin-bottom:10px}
+.flat #c{display:none}.flat{background:#7fa84a}
+@media(min-width:900px),(min-width:700px) and (max-height:500px){#panel:not(.title):not(.tall){left:auto;right:max(24px,env(safe-area-inset-right));transform:none;width:min(460px,46vw);bottom:max(14px,3vh);max-height:calc(100dvh - 86px)}#panel.slim{width:400px}}
+@media(max-height:500px){#panel{padding:14px 18px}#panel.title{bottom:10px;max-height:calc(100dvh - 20px)}h1{font-size:38px}h2{font-size:23px}.say,.out{font-size:18px}}
+@media(max-width:600px){body{font-size:17px}#panel{padding:16px 17px 18px;max-height:58dvh}#panel.low{max-height:50dvh}#panel.long{max-height:82dvh}#panel.title{left:12px;bottom:max(14px,env(safe-area-inset-bottom))}h2{font-size:25px}.say,.out{font-size:18.5px}#clock{min-width:150px;padding:7px 11px 9px;font-size:15.5px}#tools button{font-size:15.5px;padding:7px 12px}form div{flex-wrap:wrap}form input{flex:1 1 170px}td,th{padding-right:8px;font-size:15px}}
+</style></head><body><canvas id="c" tabindex="0" aria-label="The valley. Use the arrow keys to walk, or the Today button for a list of everyone you can visit."></canvas><div id="tags" aria-hidden="true"></div>
+<div id="hud"><div id="clock"><b id="day"></b><span id="left"></span><div id="track"><div id="bar"></div></div></div><div id="tools"><button id="snd" aria-pressed="true">Sound on</button><button id="open" aria-expanded="false">Today</button></div></div>
+<button id="near" hidden></button><button id="back" hidden>Back to how it turned out</button><div id="tip" role="status" hidden></div>
+<section id="today" hidden aria-label="Today"><h2>Today</h2><ul id="list"></ul><div class="row"><button id="endday">End the day here</button><button id="close">Close</button></div></section>
+<section id="panel" aria-live="polite" hidden></section><script>/*JS*/</script></body></html>
