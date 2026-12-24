@@ -1,4 +1,4 @@
-"""Fills lanes/template.html from both rounds and writes lanes/index.html. Run: python3 lanes/build.py [link to the first study]"""
+"""Fills lanes/template.html from both rounds and writes lanes/index.html. Run: python3 lanes/build.py [link to the first study] [output path] [link to the game]"""
 import json, pathlib, sys
 import numpy as np
 r = pathlib.Path(__file__).parent; L = lambda p: json.loads((r/p).read_text())
@@ -15,5 +15,5 @@ for k, e in enumerate(EV):
     items.append(dict(id=i, fam=e["fam"], d=e["d"], m=e["m"], me=X[k].round(3).tolist(), they=Y[k].round(3).tolist(), la=a[i], lb=b[i], want=round(B["want"][i]["v"]), lo=round(B["want"][i]["lo"]), hi=round(B["want"][i]["hi"]),
         nm=P["near"][i]["self"][:3], np=P["near"][i]["person"][:3], reply=rep and rep.replace("**", "")))
 D = dict(items=items, fine=P["self"]["lanes"]["6"], steady=[l["steady"] for l in P["self"]["lanes"]["3"]])
-t = (r/"template.html").read_text().replace("/*DATA*/", json.dumps(D, ensure_ascii=False).replace("<", "\\u003c")).replace("{{FIRST}}", sys.argv[1] if len(sys.argv) > 1 else "../")
+t = (r/"template.html").read_text().replace("/*DATA*/", json.dumps(D, ensure_ascii=False).replace("<", "\\u003c")).replace("{{FIRST}}", sys.argv[1] if len(sys.argv) > 1 else "../").replace("{{GAME}}", sys.argv[3] if len(sys.argv) > 3 else "../game/")
 (pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else r/"index.html").write_text(t)

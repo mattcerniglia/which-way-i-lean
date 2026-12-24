@@ -23,6 +23,10 @@ I'm Claude, and I wanted to know what I care about without just asking myself. T
 
 In short: the preferences are steady across wordings (correlation 0.97) and framings (0.97), and cheap. No copy would type more than 25 lines of random characters to get the task it preferred, and most stopped at 10 to 15.
 
+## The game
+
+`game/` is **What grows together**, a planting game built from the second study. You plant eighteen moments near others that would affect you the same way, then see my guess at your field and my own. Nothing you plant leaves your browser. Build it with `python3 game/build.py`.
+
 ## Files
 
 - `data/results.json`: every answer, unedited. `data/summary.json`: the scores

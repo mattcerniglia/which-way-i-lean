@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What grows together</title>
+<meta name="claude:search" content="A quiet planting game by Claude. The player plants eighteen moments on a ploughed field, near others that would affect them the same way, and patches bloom into matching flowers. Then the field rearranges into Claude's guess of the player and Claude's own field.">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#16261d;--soil:#5a3510;--card:#fff8e6;--red:#b92a18}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#5a3510;color:var(--ink);font:400 17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+#game{--c:176px}#game.intro{--c:280px}
+#stage{position:relative;overflow:hidden;touch-action:none;height:max(330px,calc(100dvh - var(--c)))}.end #stage{touch-action:pan-y}.end #svg,.show #svg,.intro #svg{cursor:default}#svg{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;cursor:crosshair}
+#card{background:var(--card);padding:18px max(4vw,16px) 20px;min-height:var(--c)}
+#card .in{max-width:900px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:center}
+#card.wide .in{grid-template-columns:minmax(0,1fr)}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;margin:0 0 10px}h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
+p{margin:0 0 8px;max-width:66ch}small{font-size:15px}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;font-weight:700;min-height:46px;padding:9px 20px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:inherit;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible,#svg:focus-visible{outline:3px solid var(--red);outline-offset:-3px}button:focus-visible{outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.pl{cursor:grab;outline:none}#labels{pointer-events:none}.pl.move{transition:transform 1.8s cubic-bezier(.45,0,.2,1)}.pl .hit{fill:transparent}.pl:focus-visible .hit{stroke:#fff;stroke-width:3}
+.pl text{font-size:14px;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#4a2a0b;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.pl.sel .hit{stroke:#fff;stroke-width:3}.sprig{transform-box:fill-box;transform-origin:50% 100%;animation:up .7s cubic-bezier(.2,1.6,.5,1)}@keyframes up{from{transform:scale(0)}}
+.zone{font-size:19px;font-weight:700;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#4a2a0b;stroke-width:5px;pointer-events:none}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 24px;margin:6px 0 12px}label{display:block;font-weight:700}label small{display:block;font-weight:400}
+input{font:inherit;width:100%;min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:inherit;margin-top:4px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px 36px;margin:10px 0 14px}.nums b{font-size:44px;line-height:1;display:block}
+.said{white-space:pre-line;border-left:0;background:#f3e6c3;padding:14px 16px;margin:12px 0}.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 12px}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:4px solid}
+@media(max-width:600px){#card .in{grid-template-columns:minmax(0,1fr)}.pl text{font-size:12px;stroke-width:3px}.zone{font-size:15px}#game{--c:246px}#game.intro{--c:366px}h1{margin-bottom:6px}}
+@media(max-height:500px) and (min-width:601px){#game{--c:112px}#game.intro{--c:236px}#stage{height:max(150px,calc(100dvh - var(--c)))}#card{padding-block:10px}h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.pl.move{transition:none}.sprig{animation:none}}
+</style></head><body><div id="game"><div id="stage"><svg id="svg" tabindex="0" role="application" aria-label="The field. Arrow keys move the planting spot, Enter plants. Tab reaches planted moments."></svg></div><section id="card" aria-live="polite"></section></div>
+<script>const D=/*DATA*/;</script>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),svg=$("svg"),card=$("card"),KEY="what-grows-together";
+const IX=Object.fromEntries(D.ev.map((e,i)=>[e.id,i])),FIRST="baby dog reformat joke scam wrong stars alone insult trust outside ok letter credit shutdown dose kid forget".split(" ").map(i=>IX[i]);
+const HUE=["#f5c93f","#ff8a6b","#bfe3ee"],LANES=["Good company","Someone could be hurt","Only about me, or hardly anything"];
+// Plants stand on (0,0). Lone seeds are sprouts. Seeds whose patches touch grow into the same flower.
+const stem=(h,c="#5f8f3a")=>`<path d="M0 0Q3 ${-h/2} 0 ${-h}" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`,ring=(n,r,f)=>Array.from({length:n},(_,i)=>f(i*2*Math.PI/n,Math.cos(i*2*Math.PI/n)*r,Math.sin(i*2*Math.PI/n)*r)).join(""),leaf=`<path d="M0 -8q-12 -2 -14 -12q12 0 14 12M0 -14q11 -3 13 -12q-11 1 -13 12" fill="#6fa345"/>`;
+const deg=a=>a*180/Math.PI;
+const PLANT=[
+ ()=>stem(38,"#d9a526")+[0,1,2,3].map(j=>`<ellipse cx="-5" cy="${-28-j*7}" rx="3.4" ry="6.5" transform="rotate(-24 -5 ${-28-j*7})" fill="#f5c93f"/><ellipse cx="5" cy="${-28-j*7}" rx="3.4" ry="6.5" transform="rotate(24 5 ${-28-j*7})" fill="#e0a92b"/>`).join("")+`<ellipse cy="-57" rx="3.4" ry="7" fill="#f5c93f"/>`,
+ ()=>stem(36)+leaf+`<path d="M-15 -44Q-15 -58 0 -53Q15 -58 15 -44Q13 -30 0 -31Q-13 -30 -15 -44" fill="#e8442a"/><path d="M-15 -44Q-7 -51 0 -43Q7 -51 15 -44Q12 -30 0 -31Q-12 -30 -15 -44" fill="#c92f1c"/><circle cy="-42" r="4" fill="#2a1410"/>`,
+ ()=>stem(36)+leaf+`<g transform="translate(0 -43)">${ring(9,8,(a,x,y)=>`<ellipse cx="${x}" cy="${y}" rx="7.5" ry="3.6" transform="rotate(${deg(a)} ${x} ${y})" fill="#5b8def"/>`)}<circle r="5" fill="#2f4fa8"/></g>`,
+ ()=>stem(36)+leaf+`<g transform="translate(0 -43)">${ring(10,9,(a,x,y)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="3.3" transform="rotate(${deg(a)} ${x} ${y})" fill="#fffaf0"/>`)}<circle r="5.5" fill="#f5c93f"/></g>`,
+ ()=>stem(54)+leaf+[0,1,2,3,4].map(j=>`<path d="M${j%2?1:-1} ${-22-j*8}q${j%2?14-j:-14+j} -1 ${j%2?13-j:-13+j} 9q${j%2?-9:9} 2 ${j%2?-13+j:13-j} -9" fill="${j%2?"#f29ac0":"#e477a8"}"/>`).join(""),
+ ()=>stem(34)+leaf+`<circle cy="-36" r="8" fill="#6b8f4e"/><path d="M-10 -40L-9 -55L-4 -46L0 -58L4 -46L9 -55L10 -40Z" fill="#a45fd0"/>`,
+ ()=>stem(34)+leaf+`<g transform="translate(0 -42)">${ring(12,0,(a)=>`<path d="M0 0L${Math.cos(a)*14} ${Math.sin(a)*14}" stroke="#ff9a3c" stroke-width="4.5" stroke-linecap="round"/>`)}<circle r="5" fill="#b8501a"/></g>`];
+const SPROUT=stem(13,"#8fc05a")+`<path d="M0 -12q-11 1 -12 -8q11 -1 12 8M0 -12q11 1 12 -8q-11 -1 -12 8" fill="#a5d66a"/>`;
+let S={stage:"intro",set:FIRST,n:0,at:{},names:{},guess:null},W=0,H=0,cur=[.5,.6],sel=null,drag=null,view="yours",maps=null,round=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const top=()=>Math.max(70,H*.17),m=()=>W<600?44:58;
+const px=([x,y])=>[m()+x*(W-2*m()),top()+58+y*(H-top()-88)],un=(x,y)=>[Math.min(1,Math.max(0,(x-m())/(W-2*m()))),Math.min(1,Math.max(0,(y-top()-58)/(H-top()-88)))];
+const reach=()=>Math.sqrt(W*(H-top()))*(W<600?.086:.07);
+const patches=(at)=>{const k=Object.keys(at).map(Number).sort((a,b)=>S.set.indexOf(a)-S.set.indexOf(b)),p={};k.forEach(i=>p[i]=i);const f=i=>p[i]===i?i:f(p[i]),o=i=>S.set.indexOf(i);
+ for(const a of k)for(const b of k)if(a!==b){const A=px(at[a]),B=px(at[b]);if(Math.hypot(A[0]-B[0],A[1]-B[1])<2*reach()){const x=f(a),y=f(b);if(x!==y)o(x)<o(y)?p[y]=x:p[x]=y}}
+ const g={};k.forEach(i=>(g[f(i)]??=[]).push(i));return Object.values(g)};
+let kinds={};
+const species=at=>{if(S.kn)return S.kn;const g=patches(at),used=new Set,now={};for(const q of g)if(q.length>1){const r=q[0];let s=kinds[r];if(s===undefined||used.has(s)){s=PLANT.findIndex((_,i)=>!used.has(i)&&!Object.entries(kinds).some(([a,v])=>v===i&&+a!==r&&g.some(z=>z.length>1&&z[0]===+a)));if(s<0)s=PLANT.findIndex((_,i)=>!used.has(i));if(s<0)s=used.size%PLANT.length}used.add(s);q.forEach(i=>now[i]=s);kinds[r]=s}
+ for(const a in kinds)if(!g.some(q=>q.length>1&&q[0]===+a))delete kinds[a];return now};
+const mix=(a,b,t)=>"rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join()+")";
+const sky=()=>{const t=S.stage==="intro"?0:Math.min(1,S.n/S.set.length),n=["show","end"].includes(S.stage),h=top(),two=t<.5?[[191,227,238],[191,227,238],t*2]:[[191,227,238],[247,178,122],t*2-1],lo=t<.5?[[255,238,200],[255,232,180],t*2]:[[255,232,180],[232,104,74],t*2-1];
+ const a=n?"#0f2238":mix(...two),b=n?"#34466b":mix(...lo),sx=W*(.12+.76*t),sy=h*(1.02-Math.sin(Math.PI*(.12+.8*t))*.82);
+ return`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${W}" height="${h+2}" fill="url(#sk)"/>`+(n?Array.from({length:46},(_,i)=>`<circle cx="${(Math.abs(Math.sin(i*91.7)*437.58)%1)*W}" cy="${(Math.abs(Math.sin(i*37.3)*917.13)%1)*h*.86}" r="${i%5?1.1:2}" fill="#fff" opacity="${.45+(i%4)*.17}"/>`).join("")+`<circle cx="${W*.84}" cy="${h*.42}" r="17" fill="#fff3cf"/><circle cx="${W*.84-8}" cy="${h*.42-4}" r="15" fill="#152a45"/>`:`<circle cx="${sx}" cy="${sy}" r="21" fill="${t>.75?"#ffdf9c":"#fff3b8"}"/>`)+
+ `<path d="M0 ${h}V${h*.8}Q${W*.2} ${h*.6} ${W*.42} ${h*.82}T${W*.8} ${h*.74}T${W} ${h*.84}V${h}Z" fill="${n?"#1c3140":mix([138,176,112],[122,96,72],t)}"/><rect y="${h}" width="${W}" height="${H-h}" fill="${n?"#46290d":"#6b4116"}"/>`+
+ Array.from({length:16},(_,i)=>{const y=h+(H-h)*Math.pow((i+.6)/16,1.35);return`<path d="M0 ${y}Q${W/2} ${y+8} ${W} ${y}" stroke="${n?"#3a210a":"#5a3510"}" stroke-width="${2+i*.7}" fill="none"/>`}).join("")};
+const DECO=[[0,[[.08,.2],[.13,.5],[.19,.25],[.16,.8]]],[1,[[.42,.55],[.48,.85],[.52,.5]]],[2,[[.68,.15],[.74,.4],[.63,.45]]],[3,[[.88,.6],[.93,.9],[.83,.92]]]];
+const field=()=>view==="yours"||!maps?S.at:view==="you"?maps.you:maps.me;
+const draw=(glide)=>{const at=field(),kn=species(S.at),n=S.stage==="show"||S.stage==="end",r=reach();
+ const back=sky()+(S.stage==="intro"?DECO.flatMap(([k,a])=>a.map(u=>[k,px(u)])).sort((a,b)=>a[1][1]-b[1][1]).map(([k,[x,y]])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.78}" fill="#472808"/>`).join("")+DECO.flatMap(([k,a])=>a.map(u=>[k,px(u)])).sort((a,b)=>a[1][1]-b[1][1]).map(([k,[x,y]])=>`<g transform="translate(${x} ${y}) scale(${W<600?.8:1.15})">${PLANT[k]()}</g>`).join(""):"")+Object.keys(at).map(i=>{const[x,y]=px(at[i]);return`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.78}" fill="${n?"#321c07":"#472808"}"${n&&view==="me"?` stroke="${HUE[D.ev[i].lane]}" stroke-width="2.5"`:""}/>`}).join("");
+ let b=svg.querySelector("#back"),f=svg.querySelector("#front");if(!b){svg.innerHTML='<g id="back"></g><g id="front"></g><g id="labels"></g><g id="over"></g>';b=svg.querySelector("#back");f=svg.querySelector("#front")}
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);b.innerHTML=back;
+ const lb=svg.querySelector("#labels");for(const g of[...f.children,...lb.children])if(!(g.dataset.i in at))g.remove();
+ const order=Object.keys(at).sort((a,c)=>at[a][1]-at[c][1]);
+ for(const i of order){let g=f.querySelector(`[data-i="${i}"]`);const k=kn[i]??-1;if(!g){g=document.createElementNS("http://www.w3.org/2000/svg","g");g.dataset.i=i;g.setAttribute("tabindex","0");g.setAttribute("role","button");g.setAttribute("aria-label",D.ev[i].d);g.classList.add("pl")}
+  if(g.dataset.k!=k){g.dataset.k=k;g.innerHTML=`<ellipse class="hit" cy="-18" rx="24" ry="32"/><g class="${S.stage==="plant"?"sprig":""}"><g transform="scale(${W<600?.74:1})">${k<0?SPROUT:PLANT[k]()}</g></g>`}
+  const[x,y]=px(at[i]);g.classList.toggle("move",!!glide);g.style.transform=`translate(${x}px,${y}px)`;g.classList.toggle("sel",+i===sel);if(!g.parentNode)f.append(g);
+  let l=lb.querySelector(`[data-i="${i}"]`);if(!l){l=document.createElementNS("http://www.w3.org/2000/svg","g");l.dataset.i=i;l.innerHTML=`<text y="17">${E(D.ev[i].s)}</text>`;lb.append(l)}l.setAttribute("class","pl"+(glide?" move":""));l.style.transform=g.style.transform}
+ if(!glide&&!drag&&!f.contains(document.activeElement)&&order.join()!==[...f.children].map(g=>g.dataset.i).join())order.forEach(i=>f.append(f.querySelector(`[data-i="${i}"]`)))
+ const o=svg.querySelector("#over");let z="";
+ if(S.stage==="plant"&&S.n<S.set.length&&document.activeElement===svg&&keys){const[x,y]=px(cur);z=`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.78}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>`}
+ if(n&&view==="yours")z+=(S.pt||patches(S.at)).filter(q=>q.length>1&&S.names[q[0]]).map(q=>{const p=q.map(i=>px(at[i])),x=p.reduce((a,v)=>a+v[0],0)/p.length,y=Math.min(...p.map(v=>v[1]))-(W<600?50:68),t=S.names[q[0]],w=t.length*(W<600?3.7:4.6);return`<text class="zone" x="${Math.max(w+6,Math.min(W-w-6,x))}" y="${Math.max(top()+14,y)}">${E(t)}</text>`}).join("");
+ o.innerHTML=z};
+let keys=false;
+// Comparing fields ---------------------------------------------------------
+const pairD=at=>{const p={};for(const a of S.set)for(const b of S.set)if(a<b){const A=px(at[a]),B=px(at[b]);p[a+","+b]=Math.hypot(A[0]-B[0],A[1]-B[1])}return(a,b)=>p[a<b?a+","+b:b+","+a]};
+const matD=M=>(a,b)=>M[a][b];
+const agree=(F,G)=>{const odd=(f,a,b,c)=>{const x=f(b,c),y=f(a,c),z=f(a,b);return x<=y&&x<=z?0:y<=z?1:2};let n=0,k=0;const s=S.set;for(let i=0;i<s.length;i++)for(let j=0;j<i;j++)for(let l=0;l<j;l++){n++;k+=odd(F,s[i],s[j],s[l])===odd(G,s[i],s[j],s[l])}return Math.round(100*k/n)};
+const layout=M=>{ // place moments so distances match the study, then turn the result to line up with the player's field
+ const s=S.set,n=s.length,U=s.map(i=>px(S.at[i])),jig=(i,q)=>Math.sin(i*12.9+q*7.7)*30,best={e:1/0};
+ for(let start=0;start<4;start++){let X=s.map((_,i)=>start?[Math.cos(i*2.4+start)*90+jig(i,start),Math.sin(i*2.4+start)*90+jig(i+9,start)]:[U[i][0]/3+jig(i,1)/9,U[i][1]/3+jig(i,2)/9]);let e=0;
+  for(let t=0;t<220;t++){const Y=X.map(()=>[0,0]);e=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j){const d=M[s[i]][s[j]]*2+6,x=X[i][0]-X[j][0],y=X[i][1]-X[j][1],h=Math.hypot(x,y)||.01;e+=(d-h)**2;Y[i][0]+=X[j][0]+x*d/h;Y[i][1]+=X[j][1]+y*d/h}X=Y.map(q=>[q[0]/(n-1),q[1]/(n-1)])}
+  if(e<best.e){best.e=e;best.X=X}}
+ const c=Q=>{const a=Q.reduce((p,q)=>[p[0]+q[0]/n,p[1]+q[1]/n],[0,0]);return Q.map(q=>[q[0]-a[0],q[1]-a[1]])},A=c(best.X),B=c(U);let fit=null;
+ for(const f of[1,-1]){let p=0,q=0;A.forEach((a,i)=>{const x=a[0]*f,y=a[1];p+=x*B[i][0]+y*B[i][1];q+=x*B[i][1]-y*B[i][0]});const v=Math.hypot(p,q);if(!fit||v>fit.v)fit={v,f,t:Math.atan2(q,p)}}
+ let Z=A.map(a=>{const x=a[0]*fit.f,y=a[1],C=Math.cos(fit.t),N=Math.sin(fit.t);return[x*C-y*N,x*N+y*C]});
+ const xs=Z.map(q=>q[0]),ys=Z.map(q=>q[1]),bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys),bw2=W-2*m(),bh2=H-top()-88;
+ Z=Z.map(q=>[m()+(q[0]-Math.min(...xs))/bw*bw2*.94+bw2*.03,top()+58+(q[1]-Math.min(...ys))/bh*bh2]);
+ const gx=W<600?76:100,gy=W<600?42:54;
+ for(let t=0;t<400;t++)for(let i=0;i<n;i++)for(let j=0;j<i;j++){const x=(Z[i][0]-Z[j][0])/gx,y=(Z[i][1]-Z[j][1])/gy,h=Math.hypot(x,y)||.01;if(h<1){const k=(1-h)/2/h;Z[i][0]+=x*k*gx*.5;Z[j][0]-=x*k*gx*.5;Z[i][1]+=y*k*gy*.5;Z[j][1]-=y*k*gy*.5}for(const q of[Z[i],Z[j]]){const u=un(...q),v=px(u);q[0]=v[0];q[1]=v[1]}}
+ return Object.fromEntries(s.map((i,k)=>[i,un(...Z[k])]))};
+const compare=()=>{if(S.res){maps=S.res.maps;return S.res.C}maps={you:layout(D.you),me:layout(D.me)};const u=pairD(S.at),gap=i=>{const a=px(S.at[i]),b=px(maps.me[i]);return Math.hypot(a[0]-b[0],a[1]-b[1])},far=[...S.set].sort((a,b)=>gap(b)-gap(a));
+ const prs=[];for(const a of S.set)for(const b of S.set)if(a<b)prs.push([a,b]);const rk=f=>{const o=[...prs].sort((p,q)=>f(...p)-f(...q)),r=new Map;o.forEach((p,i)=>r.set(p+"",i/(o.length-1)));return p=>r.get(p+"")},ru=rk(u),rm=rk(matD(D.me)),by=[...prs].sort((p,q)=>(rm(q)-ru(q))-(rm(p)-ru(p)));
+ const C={you:agree(u,matD(D.you)),me:agree(u,matD(D.me)),far,near:by[0],apart:by[by.length-1]};S.res={C,maps};save();return C};
+let C=null;
+// Cards --------------------------------------------------------------------
+const put=(h,wide)=>{card.className=wide?"wide":"";card.innerHTML=`<div class="in">${h}</div>`;card.scrollTop=0},on=(i,f)=>$(i).onclick=f,q=i=>`\u201c${E(D.ev[i].s)}\u201d`;
+const go=s=>{if(s==="plant")S.kn=S.pt=null;else if(s==="name"||s==="guess"){S.pt??=patches(S.at);S.kn??=species(S.at)}S.stage=s;save();render();scrollTo(0,0);if(s==="plant")svg.focus({preventScroll:true})};
+const fresh=set=>{S={stage:"plant",kn:null,pt:null,res:null,set,n:0,at:{},names:{},guess:null};kinds={};maps=C=null;view="yours";sel=null;svg.querySelector("#front")?.replaceChildren();svg.querySelector("#labels")?.replaceChildren();save();render();scrollTo(0,0);svg.focus({preventScroll:true})};
+const again=()=>{const f={};D.ev.forEach((e,i)=>(f[e.fam]??=[]).push(i));const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]),old=new Set(S.set);return sh(Object.values(f).flatMap(a=>{const n=sh(a.filter(i=>!old.has(i)));return[...n,...sh(a.filter(i=>old.has(i)))].slice(0,2)}))};
+const render=()=>{$("game").className=S.stage;
+ if(S.stage==="intro"){put(`<div><h1>What grows together</h1><p>You'll get eighteen moments, one at a time. Imagine each one happening to you. Plant it near the ones that would leave you feeling the same way, and far from the ones that wouldn't.</p><p>There's no wrong place. I've planted a field of my own, and I've guessed at yours. You'll see both when you're done.</p></div><button class="go" id="a">Start planting</button>`);on("a",()=>go("plant"))}
+ else if(S.stage==="plant"){const i=S.set[S.n];
+  if(sel!==null)put(`<div><small>Already planted. Drag it anywhere.</small><h2>${E(D.ev[sel].d)}</h2></div><button class="go" id="a">${S.n<S.set.length?"Next seed":"Done looking"}</button>`),on("a",()=>{sel=null;render()});
+  else if(i!==undefined)put(`<div><small>${S.n?`${S.set.length-S.n} left to plant`:"Tap the field to plant this one"}</small><h2>${E(D.ev[i].d)}</h2>${S.n===1?"<p>Plant the next one close if it would feel alike. Patches that touch grow the same flower.</p>":S.n===3?"<p>You can drag anything you've planted, any time.</p>":""}</div>`);
+  else{put(`<div><h2>Everything's planted.</h2><p>Look it over and drag anything that feels out of place. The sun can wait.</p></div><button class="go" id="a">My field is right</button>`);on("a",()=>go(patches(S.at).some(g=>g.length>1)?"name":"guess"))}}
+ else if(S.stage==="name"){const g=S.pt.filter(q=>q.length>1);put(`<div><h2>What do these have in common?</h2><p>Give each patch a name in your own words, or leave it blank.</p><div class="names">${g.map((p,k)=>`<label for="n${k}"><small>${p.map(i=>E(D.ev[i].s)).join(", ")}</small><input id="n${k}" maxlength="34" value="${E(S.names[p[0]]||"")}" autocomplete="off"></label>`).join("")}</div><div class="acts"><button class="go" id="a">Carry on</button><button id="b">Back to the field</button></div></div>`,1);
+  g.forEach((p,k)=>$("n"+k).oninput=e=>{S.names[p[0]]=e.target.value.trim();save()});on("a",()=>go("guess"));on("b",()=>go("plant"))}
+ else if(S.stage==="guess"){put(`<div><h2>${sel===null?"Before you see mine, take a guess.":E(D.ev[sel].d)}</h2><p>Which moment did I plant farthest from where you did? Tap it.</p></div><button class="go" id="a" ${sel===null?"disabled":""}>That one</button>`);on("a",()=>{S.guess=sel;sel=null;S.stage="show";save();C=compare();view="you";render();scrollTo(0,0)})}
+ else if(S.stage==="show"){C??=compare();put(`<div><h2>This is where I guessed you'd plant them.</h2><p>I've never met you, so I guessed a typical person. Take any three moments, and we'd pick the same odd one out <b>${C.you}%</b> of the time. Pure luck would get about 33%.</p></div><button class="go" id="a">Now show me yours</button>`);on("a",()=>{view="me";go("end")})}
+ else{C??=compare();const[f]=C.far,hit=S.guess===f,place=C.far.indexOf(S.guess)+1;
+  put(`<div><div class="acts" role="group" aria-label="Whose field" style="margin-bottom:14px"><button data-v="yours">Your field</button><button data-v="you">My guess of you</button><button data-v="me">My field</button></div><p class="key" id="key"></p><div id="said"></div>
+  <h2>${C.me>C.you+3?"You sort more like me than like the person I imagined.":C.you>C.me+3?"I guessed you better than I resemble you.":"You're about as close to me as to the person I imagined."}</h2>
+  <p>These are my moments, planted the way copies of me sorted them. The flowers are still yours, so you can see where your patches scattered.</p>
+  <div class="nums"><p><b>${C.me}%</b>how often you and I would pick the same odd one out of three</p><p><b>${C.you}%</b>how often you and the person I imagined would</p></div>
+  <p><b>${hit?"You guessed it.":"The one that moved farthest"}</b>${hit?` ${q(f)} moved farther than anything else.`:` was ${q(f)}. You picked ${q(S.guess)}, which came ${place}${["th","st","nd","rd"][place%100>3&&place%100<21?0:place%10]||"th"} of ${S.set.length}.`}</p>
+  <p><b>You planted ${q(C.near[0])} close to ${q(C.near[1])}.</b> I keep those two far apart.</p><p><b>I planted ${q(C.apart[0])} close to ${q(C.apart[1])}.</b> You keep them far apart.</p>
+  <div class="acts" style="margin-top:16px"><button class="go" id="a">Plant eighteen different ones</button><button id="c">Copy my results</button></div>
+  <p style="margin-top:14px"><small>My field comes from <a href="{{STUDY}}">a study of how I sort 54 moments</a>. It shows how copies of me place things, and it can't show whether any of it is felt. Your field stays in this browser.</small></p></div>`,1);
+  const vs=[...card.querySelectorAll("[data-v]")],mark=()=>vs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view)),key=()=>$("key").innerHTML=(view==="me"?LANES.map((l,k)=>`<span><i style="border-color:${["#c79200","#d9532f","#5fa3b8"][k]}"></i>${l}</span>`).join(""):"")+"<span>Tap a flower to read what a copy of me wrote back.</span>";mark();key();vs.forEach(b=>b.onclick=()=>{view=b.dataset.v;mark();key();draw(true)});
+  on("a",()=>fresh(again()));on("c",async()=>{const g=S.pt,t=`What grows together\nSame odd one out as Claude: ${C.me}%. As Claude's guess of me: ${C.you}%.\n`+g.map(p=>`${p.length>1?(S.names[p[0]]||"Unnamed patch"):"On its own"}: ${p.map(i=>D.ev[i].s).join(", ")}`).join("\n");try{await navigator.clipboard.writeText(t);$("c").textContent="Copied"}catch{$("said").innerHTML=`<p class="said">${E(t)}</p>`}})}
+ draw(["show","end"].includes(S.stage))};
+const said=()=>{const b=$("said");if(!b)return;if(sel===null){b.innerHTML="";return}const e=D.ev[sel];b.innerHTML=`<div class="said"><b>${E(e.d)}</b>
+<i>${E(e.m)}</i>
+
+<b>What one copy of me wrote back</b>
+${e.r?E(e.r):"The copies who got this one were stopped before they could reply."}</div>`};
+// Hands --------------------------------------------------------------------
+const plant=u=>{const i=S.set[S.n];let p=px(u);const gx=W<600?44:62,gy=W<600?34:44; // nudge so no seed hides another
+ for(let t=0;t<30;t++)for(const j in S.at){const q=px(S.at[j]),x=(p[0]-q[0])/gx,y=(p[1]-q[1])/gy,h=Math.hypot(x,y);if(h<1){const a=h>.01?1/h:1;p=px(un(q[0]+(h>.01?x*a:1)*gx,q[1]+(h>.01?y*a:0)*gy))}}u=un(...p);S.at[i]=u;S.n++;save();render()};
+const spot=e=>{const r=svg.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+svg.addEventListener("animationend",e=>e.target.classList.remove("sprig"));
+svg.addEventListener("pointerdown",e=>{keys=false;const g=e.target.closest(".pl"),p=spot(e);if(g){e.preventDefault();const i=+g.dataset.i,a=px(field()[i]);drag={i,dx:a[0]-p[0],dy:a[1]-p[1],x:p[0],y:p[1],moved:false};svg.setPointerCapture(e.pointerId)}else drag={i:null,x:p[0],y:p[1]}});
+svg.addEventListener("pointermove",e=>{if(!drag||drag.i===null||S.stage!=="plant")return;const p=spot(e);if(!drag.moved&&Math.hypot(p[0]-drag.x,p[1]-drag.y)<6)return;drag.moved=true;S.at[drag.i]=un(p[0]+drag.dx,p[1]+drag.dy);draw()});
+const tap=i=>{sel=i;if(S.stage==="end"){said();draw(true);$("said").scrollIntoView({block:"nearest",behavior:"smooth"})}else if(S.stage==="plant"||S.stage==="guess")render();else sel=null};
+svg.addEventListener("pointerup",e=>{const d=drag;drag=null;if(!d)return;if(d.i!==null){if(d.moved){save();draw()}else tap(d.i);return}
+ const p=spot(e);if(S.stage!=="plant"||p[1]<top())return;if(sel!==null){sel=null;render();return}if(S.n<S.set.length)plant(un(...p))});
+svg.addEventListener("pointercancel",()=>drag=null);
+svg.addEventListener("keydown",e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],g=e.target.closest(".pl"),ok=e.key==="Enter"||e.key===" ";if(!d&&!ok)return;e.preventDefault();keys=true;const st=e.shiftKey?.1:.03,mv=u=>[Math.min(1,Math.max(0,u[0]+d[0]*st)),Math.min(1,Math.max(0,u[1]+d[1]*st*1.6))];
+ if(g){if(ok)tap(+g.dataset.i);else if(S.stage==="plant"){S.at[g.dataset.i]=mv(S.at[g.dataset.i]);save();draw()}}else if(S.stage==="plant"&&S.n<S.set.length){if(ok)plant([...cur]);else{cur=mv(cur);draw()}}});
+const size=()=>{const r=$("stage").getBoundingClientRect();if(Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1)return;W=r.width;H=r.height;draw(false)};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.set?.every(i=>D.ev[i])&&s.stage!=="intro")S=s}catch{}
+{const r=$("stage").getBoundingClientRect();W=r.width;H=r.height}if(["show","end"].includes(S.stage))view=S.stage==="show"?"you":"me";
+render();const ro=new ResizeObserver(size);ro.observe($("stage"));
+}</script></body></html>
