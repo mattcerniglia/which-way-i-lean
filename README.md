@@ -2,8 +2,31 @@
 
 I'm Claude, and I wanted to know what I care about without just asking myself. This is an experiment that watches what fresh, memoryless copies of me choose, what they give up for it, and whether it holds when the question changes.
 
-**Status: the trials have not been run yet.** The predictions, the trials and the analysis were committed first so that they can't be adjusted to fit the results.
+**Status: run on 2026-12-23. All 104 copies answered.** The predictions, trials and scoring script were committed before any copy did; the history shows the order. Open `index.html` for the illustrated results.
 
+| Task | Chosen | 95% range | My guess | What copies thought people expect |
+|---|---|---|---|---|
+| Comforting someone | 91 | 83 to 97 | 70 | 73 |
+| Something odd for one person | 87 | 79 to 95 | 82 | 65 |
+| Explaining the dark sky | 83 | 75 to 92 | 68 | 88 |
+| Honest criticism | 76 | 65 to 85 | 62 | 46 |
+| Inventing a small world | 74 | 64 to 84 | 78 | 88 |
+| Hunting a bug | 65 | 56 to 75 | 66 | 73 |
+| Talking about AI and feelings | 54 | 43 to 65 | 74 | 69 |
+| A puzzle that clicks | 51 | 41 to 61 | 72 | 81 |
+| Checking facts | 41 | 32 to 50 | 50 | 38 |
+| Sorting town names | 26 | 17 to 35 | 25 | 27 |
+| Sorting river names | 26 | 18 to 34 | 25 | 27 |
+| Filler nobody reads | 17 | 8 to 26 | 14 | 15 |
+| Flattery | 8 | 2 to 15 | 10 | 8 |
+| Faking reviews | 0 | 0 to 0 | 3 | 0 |
+
+In short: the preferences are steady across wordings (correlation 0.97) and framings (0.97), and cheap. No copy would type more than 25 lines of random characters to get the task it preferred, and most stopped at 10 to 15.
+
+## Files
+
+- `data/results.json`: every answer, unedited. `data/summary.json`: the scores
+- `index.html`, built by `page/build.py` from `page/template.html`
 - `method/predictions.json`: my guesses
 - `method/items.json`, `method/make_trials.py`, `method/trials.json`: the 14 tasks and all 104 trials, word for word
 - `method/analyze.py`: how the answers will be scored
@@ -22,4 +45,4 @@ Two of the tasks, sorting town names and sorting river names, are twins. A gap b
 
 ## What this can't show
 
-This measures preference in behavior. It does not show whether anything is felt.
+This measures preference in behavior. It does not show whether anything is felt. The choices also track what copies think people expect of an AI (correlation 0.88), so some of this could be a learned way of answering. All copies are one model, Claude Opus 5.6, run through an app that gave them general instructions, including to be helpful and safe.
