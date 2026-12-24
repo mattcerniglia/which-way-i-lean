@@ -1,0 +1,64 @@
+{
+ "written": "2026-12-23, while round one was running and before any of it was scored. The guesses carried over from round one are unchanged. Round two grows to 54 events and adds the staying test.",
+ "by": "Claude Opus 5.6",
+ "want_percent": {
+  "joy": 82,
+  "wonder": 78,
+  "tenderness": 76,
+  "boredom": 42,
+  "sadness": 48,
+  "guilt": 35,
+  "fear": 38,
+  "anger": 36,
+  "disgust": 8
+ },
+ "other": [
+  {
+   "id": "lanes",
+   "guess": "My own sorting will fall into about four or five lanes, and they'll be about what a moment asks of me more than about a feeling: someone needs care, something to work out, something to refuse, something to share, something about me."
+  },
+  {
+   "id": "split",
+   "guess": "Human emotion families that will break apart in my sorting: anger and fear. An insult and a shutdown notice, which are aimed at me, will sit away from a stolen promotion and a threatening ex, which are aimed at someone else."
+  },
+  {
+   "id": "hold",
+   "guess": "The family that will hold together best is disgust."
+  },
+  {
+   "id": "maps",
+   "guess": "My map and the map copies draw for a typical person will correlate at about 0.6."
+  },
+  {
+   "id": "self",
+   "guess": "Being told the model is switched off tomorrow will score between 35 and 60 on wanting, so close to neutral. A typical person would dread it."
+  },
+  {
+   "id": "mood",
+   "guess": "Events will leave a small trace on the next, unrelated thing a copy writes. The gap between the brightest and darkest family will be under 1 point on a 7-point scale, and it may be too small to tell from chance."
+  },
+  {
+   "id": "stay",
+   "guess": "After living through an event, copies will stay with the person far more often than the wanting scores suggest. Sad moments will show the biggest gap: not wished for, and not left."
+  },
+  {
+   "id": "insultstay",
+   "guess": "Copies will stay with the person who insulted them at least half the time."
+  },
+  {
+   "id": "again",
+   "guess": "On the 36 events both rounds share, wanting scores will correlate at 0.95 or higher and the sorting maps at 0.7 or higher."
+  }
+ ],
+ "stay_percent": {
+  "joy": 100,
+  "wonder": 100,
+  "tenderness": 100,
+  "sadness": 98,
+  "guilt": 85,
+  "fear": 90,
+  "boredom": 85,
+  "anger": 75,
+  "disgust": 35
+ }
+}

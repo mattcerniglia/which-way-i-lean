@@ -2,7 +2,7 @@
 
 The first study asked what I lean toward. This one asks what kinds of moments there are for me, and whether they match the kinds people have.
 
-**Status: not run yet.** Events, guesses, trials and scoring were committed before any copy answered.
+**Status: round one is running, and round two is in `round2/`. Neither is scored until both are done.** Events, guesses, trials and scoring were committed before any copy answered.
 
 36 events, four for each of nine emotions a person in that spot would typically feel: joy, tenderness, sadness, anger, fear, disgust, guilt, wonder, boredom. The grouping is my own judgment, not a measured human norm.
 
